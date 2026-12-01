@@ -16,19 +16,24 @@
 :: ==== Paths ===
 set "DIR_CURRENT=D:\cmd\operation_error"
 set "DIR_ARCHIVE=%DIR_CURRENT%\archive"
+set "DIR_CONFIG=%DIR_CURRENT%\config"
 set "DIR_DATA=%DIR_CURRENT%\data"
 set "DIR_LOGS=%DIR_CURRENT%\logs"
 set "DIR_TEMP=%DIR_DATA%\temp"
 set "DIR_UTILS=%DIR_CURRENT%\utils"
-set "DIR_FILES=D:\cmd\test_dir"
+set "DIR_FOLDERS=D:\cmd\test_dir\Operations\Log_files"
+set "DIR_FOLDER_MAP=In=in.cmd Out=out.cmd AnyWay=aw.cmd Error=error.cmd"
 
 :: ==== Directories ====
 
-set "DIR_TO_CHECK=D:\cmd\test_dir"
+set "DIR_TO_CHECK=%DIR_FOLDERS%"
+set "DIR_FILES=%DIR_FOLDERS%\logs"
+set "FOLDERS=PRJ NDC"
 
 :: ==== FILES ====
 
 :: ==== cmd ====
+set "FILE_CMD_CONFIG=%DIR_CONFIG%\settings.cmd"
 
 :: ==== txt ====
 set "FILE_CONCLUSIONS=%DIR_DATA%\conclusions.txt"

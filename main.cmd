@@ -1,7 +1,3 @@
-@echo off
-chcp 65001 > nul
-setlocal enabledelayedexpansion
-
 :: ====================================================================
 ::
 :: НАЗВАНИЕ:    main.cmd
@@ -9,12 +5,16 @@ setlocal enabledelayedexpansion
 :: АВТОР:       Наиль Марков
 :: ВЕРСИЯ:      2.0 (08.07.2026)
 ::
-:: ОПИСАНИЕ:      Проверяет заданные директории на наличие файлов.
+:: ОПИСАНИЕ:    Проверяет заданные директории на наличие файлов.
 ::              Считает общее количество найденных файлов и их суммарный размер. 
 ::              Если файлы найдены — запускает целевой скрипт обработки. 
 ::              Ведет логирование всех действий в отдельный файл.
 ::
 :: ====================================================================
+
+@echo off
+chcp 65001 > nul
+setlocal enabledelayedexpansion
 
 :: Подключение зависимостей
 if exist "%~dp0config\settings.cmd" (
@@ -24,21 +24,21 @@ if exist "%~dp0config\settings.cmd" (
   exit
 )
 
-:: Форматирование даты для имени файла (ДД-ММ-ГГГГ)
-for /f "tokens=2 delims==" %%I in ('wmic os get localdatetime /value') do set "dt=%%I"
-set "FILE_LOG=%DIR_LOGS%\process_log_%dt:~6,2%-%dt:~4,2%-%dt:~0,4%.log"
-set "CURRENT_DATE=%dt:~6,2%.%dt:~4,2%.%dt:~0,4%"
+:: Форматирование даты для имени файла логирования (ДД-ММ-ГГГГ)
+set "FILE_LOG=%DIR_LOGS%\process_log_%date:~0,2%-%date:~3,2%-%date:~6,4%.log"
+set "CURRENT_DATE=%date:~6,4%.%date:~3,2%.%date:~0,2%"
 
 :: Проверяет наличие лог файла
 if NOT EXIST %FILE_LOG% call :function_write_start
 
-call "%~dp0utils\logger.cmd" "INFO" "Запуск процесса обработки..."
+call "%~dp0utils\logger.cmd" "INFO" "Запускаю процесс обработки."
 
-call "%~dp0utils\logger.cmd" "INFO" "Проверяю наличие файлов в директории %DIR_TO_CHECK%"
+call "%~dp0utils\logger.cmd" "INFO" "Проверяю наличие файлов в директории %DIR_TO_CHECK%."
 
 :: Цикл FOR /R находит абсолютно все подпапки (включая вложенные)
 for /r "%DIR_TO_CHECK%" %%D in (.) do (
   set "CURRENT_DIR=%%~fD"
+  set "FOLDER_NAME=%%~nxD"
     
   if /i not "!CURRENT_DIR!"=="%DIR_TO_CHECK%" (  
     :: Сбрасываем счетчики для каждой папки
@@ -57,20 +57,40 @@ for /r "%DIR_TO_CHECK%" %%D in (.) do (
 
     :: Если в текущей папке есть файлы, выводим данные и запускаем скрипт
     if !FILE_COUNT! gtr 0 (
-      call "%~dp0utils\logger.cmd" "INFO" "Найдена папка с файлами: !CURRENT_DIR!"
-      call "%~dp0utils\logger.cmd" "INFO" "Количество файлов в папке: !FILE_COUNT!"
-      call "%~dp0utils\logger.cmd" "INFO" "Размер файлов: !TOTAL_SIZE! байт"
+      call "%~dp0utils\logger.cmd" "INFO" "Найдена папка с файлами: !CURRENT_DIR!."
+      call "%~dp0utils\logger.cmd" "INFO" "Количество файлов в папке: !FILE_COUNT!."
+      call "%~dp0utils\logger.cmd" "INFO" "Размер файлов: !TOTAL_SIZE! байт."
 
+      :: ЦИКЛ ПРОВЕРКИ И ЗАПУСКА СКРИПТА
+      set "SCRIPT_FOUND="
+
+      for %%A in (%DIR_FOLDER_MAP%) do (
+        for /f "tokens=1,2 delims=" %%B in ("%%A") do (
+          :: Разделяем пару имя_папки=имя_скрипта
+          for /f "tokens=1 delims==" %%C in ("%%B") do (
+            if /i "!FOLDER_NAME!" == "%%C" (
+              set "SCRIPT_FOUND=1"
+              call "%~dp0utils\logger.cmd" "INFO" "Запускаю скрипт %%C.cmd для обработки файлов."
+              call %~dp0scripts\%%C.cmd
+            )
+          )
+        )
+      )
     ) else (
-      call "%~dp0utils\logger.cmd" "WARNING" "В папке !CURRENT_DIR! файлы отсутствуют"
+      call "%~dp0utils\logger.cmd" "WARNING" "В папке !CURRENT_DIR! файлы отсутствуют."
     )
   )
 )
 
-if "%CURRENT_DATE%"=="21.07.2026" (
+:: Проверяем начало периода для обрезки файла conclusions.txt
+if "%CURRENT_DATE%"=="01.%date:~3,2%.%date:~6,4%" (
   call "%~dp0utils\conclusions.cmd"
+) else (
+  call "%~dp0utils\logger.cmd" "INFO" "Обрезка файла не требуется."
 )
-call "%~dp0utils\logger.cmd" "INFO" "Запуск процесса обработки завершен"
+
+call "%~dp0utils\conclusions.cmd"
+call "%~dp0utils\logger.cmd" "INFO" "Запуск процесса обработки завершен."
 goto :eof
 
 :: Создает файл логирования

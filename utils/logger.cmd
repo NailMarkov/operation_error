@@ -26,8 +26,7 @@ set "LEVEL=%~1"
 set "MESSAGE=%~2"
 
 :: Получение текущего времени
-for /f "tokens=2 delims==" %%I in ('wmic os get localdatetime /value') do set "t=%%I"
-set "CURRENT_TIME=%t:~8,2%:%t:~10,2%:%t:~12,2%"
+set "CURRENT_TIME=%time:~0,8%"
 
 :: Запись в файл
 echo [%CURRENT_TIME%] [%LEVEL%] %MESSAGE% >> %FILE_LOG%

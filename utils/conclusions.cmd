@@ -1,7 +1,3 @@
-@echo off
-chcp 65001 >nul
-setlocal enabledelayedexpansion
-
 :: ====================================================================
 ::
 :: НАЗВАНИЕ:    conclusions.cmd
@@ -16,15 +12,19 @@ setlocal enabledelayedexpansion
 ::
 :: ====================================================================
 
+@echo off
+chcp 65001 >nul
+setlocal enabledelayedexpansion
+
 set "LOGGER=%DIR_UTILS%\logger.cmd"
 set "LINE_COUNT=0" 
 set "FOUND_MARKER=0"
 
 :: Создаем маркер текущего месяца в формате 01.ММ.ГГГГ (например, 01.07.2026)
-for /f "tokens=2 delims==" %%i in ('wmic os get localdatetime /value') do set "dt=%%i"
-set "YYYY=%dt:~0,4%"
-set "MM=%dt:~4,2%"
-set "MARKER=21.%MM%.%YYYY%"
+@REM  for /f "tokens=2 delims==" %%i in ('wmic os get localdatetime /value') do set "dt=%%i"
+@REM  set "YYYY=%dt:~0,4%"
+@REM  set "MM=%dt:~4,2%"
+set "MARKER=%date:~0,2%.%date:~3,2%.%date:~6,4%"
 
 if not exist "%FILE_CONCLUSIONS%" (
   call "%LOGGER%" "ERROR" "Файл заключений не найден!"
